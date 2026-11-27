@@ -29,7 +29,8 @@ REQUIRED = frozenset({
     "tests/test_cli.py", "tests/test_bundle.py", "tests/test_ledger.py", "tests/test_supervise.py",
     "tests/test_release.py", "tests/test_copy_original.py", "tests/test_checkout.py",
     "tests/test_checkpoint.py", "tests/test_channel.py",
-    "README.md", "AGENTS.md", "Makefile", "docs/ACCEPTANCE.md", "skills/handoffctl/SKILL.md",
+    "README.md", "README.en.md", "AGENTS.md", "Makefile",
+    "docs/ACCEPTANCE.md", "docs/USAGE.md", "docs/USAGE.en.md", "skills/handoffctl/SKILL.md",
     "examples/pilot/job/spec.md", "examples/pilot/job/protected.txt", "examples/pilot/job/settings.csv",
 })
 LIMIT = 2 * 1024 * 1024
@@ -102,7 +103,7 @@ def read_source(root_fd, name):
         text = payload.decode("utf-8")
     except UnicodeDecodeError:
         raise ReleaseError(f"expected reviewed UTF-8 text: {name}") from None
-    if name == "README.md":
+    if name in {"README.md", "README.en.md"}:
         text = text.replace("`/" "home/hatch/`", "`$HOME/`")
     if "\0" in text or any(pattern.search(text) for pattern in MARKERS):
         raise ReleaseError(f"privacy review required: {name}")

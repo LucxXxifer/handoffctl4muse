@@ -25,8 +25,8 @@ RUNTIME_FILES = {
     "handoffctl/channel.py",
 }
 SOURCE_FILES = {"src/" + name for name in RUNTIME_FILES} | {
-    ".gitignore", "AGENTS.md", "Makefile", "README.md", "pyproject.toml", "tools/make_release.py",
-    "docs/ACCEPTANCE.md", "skills/handoffctl/SKILL.md",
+    ".gitignore", "AGENTS.md", "Makefile", "README.md", "README.en.md", "pyproject.toml", "tools/make_release.py",
+    "docs/ACCEPTANCE.md", "docs/USAGE.md", "docs/USAGE.en.md", "skills/handoffctl/SKILL.md",
     "tests/test_bundle.py", "tests/test_cli.py", "tests/test_ledger.py",
     "tests/test_release.py", "tests/test_supervise.py", "tests/test_copy_original.py", "tests/test_checkout.py",
     "tests/test_checkpoint.py", "tests/test_channel.py",
@@ -110,14 +110,19 @@ class ReleaseTests(unittest.TestCase):
     def test_only_the_documented_muse_home_example_is_allowed(self):
         home = b"/" b"home/hatch/"
         example = b"`" + home + b"`"
-        self.put("README.md", b"Muse VM home example: " + example + b"\n")
+        readmes = ("README.md", "README.en.md")
+        for name in readmes:
+            self.put(name, b"Muse Secure VM home example: " + example + b"\n")
         release.build(self.source, self.out)
         with zipfile.ZipFile(self.out / SOURCES) as archive:
-            self.assertIn(example, archive.read(PREFIX + "README.md"))
+            for name in readmes:
+                self.assertIn(example, archive.read(PREFIX + name))
 
         for name, private_path in (
             ("README.md", b"`" + home + b"private-profile`"),
+            ("README.en.md", b"`" + home + b"private-profile`"),
             ("README.md", b"`/" b"home/other-account/`"),
+            ("README.en.md", b"`/" b"home/other-account/`"),
             ("docs/ACCEPTANCE.md", example),
         ):
             with self.subTest(name=name, private_path=private_path):
@@ -158,7 +163,8 @@ class ReleaseTests(unittest.TestCase):
         self.assertFalse(self.out.exists())
 
     def test_source_requires_operator_instructions_and_each_pilot_input(self):
-        names = ("README.md", "docs/ACCEPTANCE.md", "AGENTS.md", "Makefile", "skills/handoffctl/SKILL.md",
+        names = ("README.md", "README.en.md", "docs/USAGE.md", "docs/USAGE.en.md",
+                 "docs/ACCEPTANCE.md", "AGENTS.md", "Makefile", "skills/handoffctl/SKILL.md",
                  "examples/pilot/job/spec.md", "examples/pilot/job/settings.csv", "examples/pilot/job/protected.txt")
         for name in names:
             self.put(name, b"candidate fixture\n")
@@ -175,11 +181,11 @@ class ReleaseTests(unittest.TestCase):
                     self.put(name, b"candidate fixture\n")
 
     def test_source_documents_rc1_pilot_as_optional_compatibility_input(self):
-        readme = (ROOT / "README.md").read_text()
+        guide = (ROOT / "docs/USAGE.md").read_text()
         acceptance = (ROOT / "docs/ACCEPTANCE.md").read_text()
-        self.assertIn("選用的舊版相容性測試", readme)
-        self.assertIn("未提供時會略過此測試", readme)
-        self.assertNotIn("本機候選驗收必須實際跑過這一項", readme)
+        self.assertIn("選用的舊版相容性測試", guide)
+        self.assertIn("未提供時會略過此測試", guide)
+        self.assertNotIn("本機候選驗收必須實際跑過這一項", guide)
         self.assertIn("不提供 `HANDOFFCTL_RC1_PILOT` 的乾淨 checkout", acceptance)
 
     def test_repeated_builds_preserve_identical_files_and_refuse_conflicts_before_writes(self):

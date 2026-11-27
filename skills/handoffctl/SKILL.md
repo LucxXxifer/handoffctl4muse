@@ -34,4 +34,4 @@ python3 -I -S -B "$APP" channel receive "$KEY" --target "$TARGET" \
   --expected-envelope-sha256 "$ENVELOPE_SHA256" --delivery "$DELIVERY" --bundle "$BUNDLE" --run "$NEW_RUN"
 ```
 
-完整交付範例及驗收條件見來源包的 [README.md](../../README.md) 及 [docs/ACCEPTANCE.md](../../docs/ACCEPTANCE.md)。
+完整交付範例及驗收條件見來源包的[操作指南](../../docs/USAGE.md)及[驗收說明](../../docs/ACCEPTANCE.md)。

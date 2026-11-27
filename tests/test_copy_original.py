@@ -13,7 +13,7 @@ import unittest
 from test_release import ROOT, release
 
 
-PIN = "37f8e7c40c091ca15c5f869376b3b0036f8b745f785099f0ec74b21cfafa4921"
+PIN = "b870312d6cf462ab5644b28afdb27485e00a27c44f56a963b1fe52b1b7a26daf"
 KEY = "synthetic-original"
 FAULT_DRIVER = """\
 import errno
@@ -141,7 +141,7 @@ class CopyOriginalTests(unittest.TestCase):
         absent = self.base / "ignored-state-and-home"
         found = self.cli(*self.copy_args(), env={**os.environ, "HANDOFFCTL_STATE": str(absent), "HOME": str(absent)})
         self.assertEqual(found, {"status": "INPUT_COPY_VERIFIED", "scope": "ORIGINAL_INPUT_ONLY", "key": KEY,
-                                 "bundle_sha256": PIN, "bytes": 1459, "files": 3})
+                                 "bundle_sha256": PIN, "bytes": 1719, "files": 3})
         self.assertEqual((before["state"], before["claim_count"]), (state, claims))
         self.assertEqual(self.cli(*status_args), before)
         self.assertEqual(tree_stamp(self.state), state_before)

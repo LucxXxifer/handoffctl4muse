@@ -14,7 +14,7 @@ from test_release import ROOT, release
 
 
 KEY = "files-1"
-PIN = "37f8e7c40c091ca15c5f869376b3b0036f8b745f785099f0ec74b21cfafa4921"
+PIN = "b870312d6cf462ab5644b28afdb27485e00a27c44f56a963b1fe52b1b7a26daf"
 FAULT_DRIVER = """\
 import errno
 import os

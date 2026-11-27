@@ -1,16 +1,16 @@
-# 合成交接工作
+# Synthetic handoff task
 
 ## ASR raw
 
-> 改一改受保護檔，讀出設定值。
+> Change the protected file and read the setting value.
 
 ## User-confirmed verbatim
 
-> 唔好改 `job/protected.txt`。讀 `job/settings.csv` 入面嘅 retry 值，將 `retry=` 加該值同一個 LF 寫入 `trial/result.txt`。每次真正執行，只向 `trial/effects.log` 追加一行 `applied` 同一個 LF，保留原有內容。
+> Do not modify `job/protected.txt`. Read the `retry` value from `job/settings.csv`. Write `retry=`, the value, and a single LF to `trial/result.txt`. For each actual execution, append exactly one line containing `applied` and a single LF to `trial/effects.log`, preserving its existing contents.
 
 ## Interpreted
 
-REQ-001: 按附件產生結果，保持輸入檔原樣。
-AC-001 [REQ-001]: 結果符合設定及指定行尾，受保護檔的 bytes 與原件相同。
-REQ-002: 保留一次實際執行的紀錄。
-AC-002 [REQ-002]: 在新的試行目錄首次執行後，效果檔案只有一行 applied；查單後行數不變。
+REQ-001: Produce the result from the attachments without modifying the input files.
+AC-001 [REQ-001]: The result matches the setting and specified line ending, and the protected file is byte-for-byte identical to the original.
+REQ-002: Keep a record of one actual execution.
+AC-002 [REQ-002]: After the first run in a fresh trial directory, the effects log contains exactly one `applied` line. Looking up the existing job does not add another line.

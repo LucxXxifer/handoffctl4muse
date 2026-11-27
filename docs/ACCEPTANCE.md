@@ -31,10 +31,10 @@
 
 ## 本機的獨立核對
 
-README 的合成包中，`job/settings.csv` 設定 `retry=17`。領取前留存批准的 `job/protected.txt`。將 `RECEIVED_ROOT` 指向存放實收 `job/` 的目錄，將 `RESULT_ROOT` 指向存放實際 `trial/` 的目錄。固定 `probe` 的 `RESULT_ROOT` 是本單的 run 目錄，`RECEIVED_ROOT` 是其中的 `input` 子目錄。從原始碼根目錄執行下列唯讀核對，通過會回傳零退出碼。
+操作指南的合成包中，`job/settings.csv` 設定 `retry=17`。領取前留存批准的 `job/protected.txt`。將 `RECEIVED_ROOT` 指向存放實收 `job/` 的目錄，將 `RESULT_ROOT` 指向存放實際 `trial/` 的目錄。固定 `probe` 的 `RESULT_ROOT` 是本單的 run 目錄，`RECEIVED_ROOT` 是其中的 `input` 子目錄。從原始碼根目錄執行下列唯讀核對，通過會回傳零退出碼。
 
 ```sh
-python3 - "$PWD/examples/pilot" "${RECEIVED_ROOT:?請指定工作端輸入目錄}" "${RESULT_ROOT:?請指定工作端結果目錄}" <<'PY'
+python3 - "$PWD/examples/pilot" "${RECEIVED_ROOT:?Set the worker input directory}" "${RESULT_ROOT:?Set the worker results directory}" <<'PY'
 from pathlib import Path
 import sys
 
@@ -115,7 +115,7 @@ PY
 
 用同一 `--state` 建立至少兩個已結案的合成 `files` key。每個 checkpoint 保存原輸入 bundle、匹配該 key 的 worker receipt 和正文匯出、完整輸出 bundle、驗收準則與操作員證據。`checkpoint verify` 必須唯讀；從獨立 CLI 程序查完整鏈，核對 state、payload、記錄及摘要前後相同。
 
-操作員在第二段 `submit`／`checkout` 前，以同一 `--state` 核對 `checkpoint verify` 回 `PASS`、`checkpoint_count=1`、`last_record_sha256` 等於第一段留存 tip，並將第二段 bundle 的四份 `handoff/previous-*` 與[第一段留存原件](../README.md#長任務分段-checkpoint)逐 byte 核對。未通過這項先決檢查時不提交、不領取、不啟動。CLI 不在提交或領取時自動核對前件；`checkpoint add` 在已結案後拒絕不同 chain 重用 key、跳序、缺前件、改 parent bytes、工作未成功、輸入／回條不一致或輸出包無附件，拒收不會撤銷先前領取或執行。
+操作員在第二段 `submit`／`checkout` 前，以同一 `--state` 核對 `checkpoint verify` 回 `PASS`、`checkpoint_count=1`、`last_record_sha256` 等於第一段留存 tip，並將第二段 bundle 的四份 `handoff/previous-*` 與[第一段留存原件](USAGE.md#長任務分段-checkpoint)逐 byte 核對。未通過這項先決檢查時不提交、不領取、不啟動。CLI 不在提交或領取時自動核對前件；`checkpoint add` 在已結案後拒絕不同 chain 重用 key、跳序、缺前件、改 parent bytes、工作未成功、輸入／回條不一致或輸出包無附件，拒收不會撤銷先前領取或執行。
 
 故障案例包括 payload 寫入中斷後正式序號不存在、唯讀鏈驗證不報通過、相同原意圖可重入、不同內容或準則／證據／操作者重試被拒絕、完整 checkpoint 缺件或遭竄改時保持 `UNRESOLVED/MISMATCH`、相同內容併發只發布一份，以及發布 rename 或父目錄 `fsync` 回錯後保留現況並要求以原 key／鏈查回；同內容重試必須重新同步 checkpoint 及鏈目錄，成功的重試才可確認再次 `RECORDED`。測試首次建立鎖檔的競態不得將已存在的鎖誤判成儲存失敗。只測已支援的 macOS APFS 與 Linux ext4／XFS；不推論跨 VM 持久、異機鎖、agent session 恢復或輸出品質判斷。
 
@@ -125,7 +125,7 @@ RC12 以相同 v1 記錄讀回 routed checkpoint。首段 `parent_record_sha256`
 
 ## 由本機到真機
 
-1. **本機**以不提供 `HANDOFFCTL_RC1_PILOT` 的乾淨 checkout 執行 `make test` 和 `make release`；整套測試不得依賴私有歷史 pilot。只有另行核准提供舊 RC1 試行包時，才執行選用的跨版本相容測試。從獨立臨時目錄啟動候選 `.pyz`，跑 README 的 `probe`。記下首次和重讀的 `claim_count`、結果摘要及副作用行數。從乾淨來源另建一次，逐 byte 比對 `.pyz`、source ZIP 和 `SHA256SUMS`。本機核驗不能代替目標路線的驗收；現有證據範圍見 [README 場景對照](../README.md#適用場景)。
+1. **本機**以不提供 `HANDOFFCTL_RC1_PILOT` 的乾淨 checkout 執行 `make test` 和 `make release`；整套測試不得依賴私有歷史 pilot。只有另行核准提供舊 RC1 試行包時，才執行選用的跨版本相容測試。從獨立臨時目錄啟動候選 `.pyz`，跑[操作指南的 `probe`](USAGE.md#固定本機工作-probe)。記下首次和重讀的 `claim_count`、結果摘要及副作用行數。從乾淨來源另建一次，逐 byte 比對 `.pyz`、source ZIP 和 `SHA256SUMS`。本機核驗不能代替目標路線的驗收；現有證據範圍見 [README 場景對照](../README.md#適用場景)。
 2. **目標環境與分離式首單。** 核對包的獨立可信摘要，先用目標環境的 Python 執行 `--version` 和 `doctor`。確認本單由哪一方唯一保管帳本、批准 pin、原件及收據。如分離拓撲的操作者帳本／核准值／回件均已由獨立可信途徑核實持久，而工作端只接收及執行本單，可先進行一張新 key 的受控合成 `files` 首單，之後另驗 reboot/restore。若目標 VM 保存唯一帳本或工作原件，則在任何 `files` claim 前必須先用新的本機 `probe` key 驗證儲存與重啟讀回；不能因帳本跨 VM 唔持久而跳過獨立執行、路由及證據門檻。
 3. **實際路線**用 `files` 取得收件證據，分別進行正常交付及有界的中斷試驗。在執行前定下觀察及停止時刻、有人可核准的恢復動作，以及恢復後檢查副作用的位置。本機子程序測試的結果只適用於該子程序。
 4. **無法確定結果時**保留 key、帳本、輸入及現有產物。先向原工作端查狀態和匯出正文。同一帳本已領取的單沒有自動重派流程。任何新的執行必須另行考慮既有副作用和授權。

@@ -1,0 +1,13 @@
+[project]
+name = "handoffctl"
+version = "0.1.0rc19"
+description = "Offline file handoffs with durable receipts"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+handoffctl = "handoffctl.cli:main"
+
+[tool.handoffctl]
+release-builder = "tools/make_release.py"

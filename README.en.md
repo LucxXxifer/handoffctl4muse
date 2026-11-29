@@ -32,6 +32,25 @@
 
 You configure how files move and how the agent starts. H4M does not transfer files or launch agents. You choose the agent, model, and provider.
 
+## Manual trigger: the `/h4m` skill
+
+This repo ships a Muse-side skill (`skills/h4m/SKILL.md`) so you can hand a job to H4M by typing `/h4m …`: write a spec → pack → submit → dispatch along the existing route → verify → report back. A manual trigger is not auto-invocation; seamless auto-invocation is a separate design and is not deployed.
+
+**Download:**
+
+- Whole repo: `git clone https://github.com/LucxXxifer/handoffctl4muse.git` — the skill is at `skills/h4m/SKILL.md`.
+- Single file: [skills/h4m/SKILL.md](https://raw.githubusercontent.com/LucxXxifer/handoffctl4muse/main/skills/h4m/SKILL.md)
+
+**Install:** place `SKILL.md` in your Muse custom-skills directory, e.g. `~/workspace/custom-skills/h4m/SKILL.md` on a Muse Secure VM, then start a new conversation.
+
+**Usage:**
+
+- `/h4m <task>` — target by the established division of labour (coding / planning / audit → Codex; chat / cron / downloads / monitoring → Hermes)
+- `/h4m @codex <task>`, `/h4m @hermes <task>`, `/h4m @<agent> <task>` — pick a target agent (only routes that already exist and are verified)
+- `/h4m skill:<name> <task>` — pick a skill
+
+An agent with no verified route stops and reports instead of improvising. The skill file itself holds the full rules.
+
 ## Licensing
 
 The source is publicly available for inspection. **For further development or redistribution, request permission from the project rights holder** and follow the terms you receive.

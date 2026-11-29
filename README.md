@@ -32,6 +32,25 @@
 
 傳檔渠道和 Agent 啟動器由你配置；H4M 不替你傳檔或啟動 Agent。Agent、模型和模型供應商也由你選擇。
 
+## 手動觸發：`/h4m` skill
+
+倉庫入面有一個 Muse 側 skill（`skills/h4m/SKILL.md`），令你打 `/h4m …` 就可以手動經 H4M 交接一單任務：寫 spec → pack → submit → 沿現有路線派發 → verify → 回報。手動觸發唔等於自動調用；無感自動調用係另一份設計，未部署。
+
+**下載：**
+
+- 成個倉庫：`git clone https://github.com/LucxXxifer/handoffctl4muse.git`，skill 在 `skills/h4m/SKILL.md`。
+- 單檔下載：[skills/h4m/SKILL.md](https://raw.githubusercontent.com/LucxXxifer/handoffctl4muse/main/skills/h4m/SKILL.md)
+
+**安裝：**將 `SKILL.md` 放到你 Muse 嘅 custom skills 目錄，例如 Muse Secure VM 嘅 `~/workspace/custom-skills/h4m/SKILL.md`，再開新對話即刻用得。
+
+**用法：**
+
+- `/h4m <任務>` —— 目標按既定分工預設（編程／規劃／審計 → Codex；傾偈／cron／下載／監察 → Hermes）
+- `/h4m @codex <任務>`、`/h4m @hermes <任務>`、`/h4m @<agent> <任務>` —— 指定目標 agent（只接受已有且已驗證嘅路由）
+- `/h4m skill:<name> <任務>` —— 指定用某個 skill
+
+未驗證路由嘅 agent 會停低，唔會即興拼。詳細規則見 skill 檔案本身。
+
 ## 授權聲明
 
 原始碼公開供查閱。**如需二次開發或再散佈，請先向專案權利人申請授權**，並依獲准的條款使用。

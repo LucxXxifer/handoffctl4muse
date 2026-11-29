@@ -28,9 +28,9 @@ description: "Use when 使用者以 `/h4m` 開頭提交任務（正文可留空�
    for APPROVED_FILE in "${APPROVED_ATTACHMENTS[@]}"; do
        PACK_FILE_ARGS+=(--file "$APPROVED_FILE")
    done
-   SUBMIT_ATTACHMENT_ARGS=()
+   SUBMIT_ATTACHMENT_ARGS=(--attachments)
    if ((${#APPROVED_ATTACHMENTS[@]})); then
-       SUBMIT_ATTACHMENT_ARGS=(--attachments "${APPROVED_ATTACHMENTS[@]}")
+       SUBMIT_ATTACHMENT_ARGS+=( "${APPROVED_ATTACHMENTS[@]}" )
    fi
    "$PYTHON" -I -S -B "$APP" --version
    "$PYTHON" -I -S -B "$APP" --state "$STATE" --json doctor
@@ -39,7 +39,7 @@ description: "Use when 使用者以 `/h4m` 開頭提交任務（正文可留空�
    "$PYTHON" -I -S -B "$APP" --state "$STATE" --json channel show "$KEY"
    ```
 
-   `BUNDLE_SHA256` 必須取自本次打包結果；核對 `channel show` 的 key、target、摘要與批准值一致後，才沿用該目的地的既有派發路線。`submit` 只登記包，不會派發或啟動 agent。
+   `BUNDLE_SHA256` 必須取自本次打包結果；核對 `channel show` 的 key、target、摘要與批准值一致後，才沿用該目的地的既有派發路線。`submit` 只登記包，不會派發或啟動 agent。`--target` 同 `--attachments` 必須成對出現：空清單都要帶 bare `--attachments`，唔可以省略（省略只適用於 `pack --file`）；淨係帶其中一樣會被 CLI 以 INVALID 拒收。
 
 4. 派發後只用收件端實際提供的 delivery、bundle 和 input tree 執行 `channel verify <key> --target <id> --delivery <file> --bundle <file> --input-root <dir>`。要宣稱已核對實際任務輸入，還須按 handoffctl 規範取得可信完整 transcript 及 worker/session/turn 識別並完成 attest；否則只報 preflight 範圍，不稱已驗證任務正文。依 `/home/hatch/workspace/h2m-seamless/handoffctl4muse-src/skills/handoffctl/SKILL.md` 處理證據與失敗；未知狀態查原 key，不自動重試或重派。
 

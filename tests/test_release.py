@@ -26,7 +26,8 @@ RUNTIME_FILES = {
 }
 SOURCE_FILES = {"src/" + name for name in RUNTIME_FILES} | {
     ".gitignore", "AGENTS.md", "Makefile", "README.md", "README.en.md", "pyproject.toml", "tools/make_release.py",
-    "docs/ACCEPTANCE.md", "docs/USAGE.md", "docs/USAGE.en.md", "skills/handoffctl/SKILL.md",
+    "docs/ACCEPTANCE.md", "docs/USAGE.md", "docs/USAGE.en.md",
+    "docs/MULTI_AGENT_WORKFLOW.md", "docs/MULTI_AGENT_WORKFLOW.en.md", "skills/handoffctl/SKILL.md",
     "tests/test_bundle.py", "tests/test_cli.py", "tests/test_ledger.py",
     "tests/test_release.py", "tests/test_supervise.py", "tests/test_copy_original.py", "tests/test_checkout.py",
     "tests/test_checkpoint.py", "tests/test_channel.py",
@@ -164,6 +165,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_source_requires_operator_instructions_and_each_pilot_input(self):
         names = ("README.md", "README.en.md", "docs/USAGE.md", "docs/USAGE.en.md",
+                 "docs/MULTI_AGENT_WORKFLOW.md", "docs/MULTI_AGENT_WORKFLOW.en.md",
                  "docs/ACCEPTANCE.md", "AGENTS.md", "Makefile", "skills/handoffctl/SKILL.md",
                  "examples/pilot/job/spec.md", "examples/pilot/job/settings.csv", "examples/pilot/job/protected.txt")
         for name in names:
@@ -179,6 +181,34 @@ class ReleaseTests(unittest.TestCase):
                     self.assertFalse(output.exists())
                 finally:
                     self.put(name, b"candidate fixture\n")
+
+    def test_workflow_documents_are_private_checked_and_in_source_archive(self):
+        names = ("docs/MULTI_AGENT_WORKFLOW.md", "docs/MULTI_AGENT_WORKFLOW.en.md")
+        for name in names:
+            self.put(name, b"Agent roles use reviewed files and isolated worktrees.\n")
+
+        release.build(self.source, self.out)
+        with zipfile.ZipFile(self.out / SOURCES) as archive:
+            for name in names:
+                self.assertIn(PREFIX + name, archive.namelist())
+            self.assertNotIn(PREFIX + "skills/h4m/SKILL.md", archive.namelist())
+
+        for index, name in enumerate(names):
+            (self.source / name).unlink()
+            output = self.base / f"missing-workflow-{index}"
+            with self.assertRaisesRegex(release.ReleaseError, f"missing release file: {name}"):
+                release.build(self.source, output)
+            self.assertFalse(output.exists())
+            self.put(name, b"Agent roles use reviewed files and isolated worktrees.\n")
+
+        markers = (b"/" + b"home/example/private", b"API_KEY=" + b"a" * 24)
+        for index, marker in enumerate(markers):
+            self.put(names[0], b"Reviewed workflow.\n" + marker + b"\n")
+            output = self.base / f"blocked-workflow-{index}"
+            with self.assertRaisesRegex(release.ReleaseError, f"privacy review required: {names[0]}"):
+                release.build(self.source, output)
+            self.assertFalse(output.exists())
+        self.put(names[0], b"Agent roles use reviewed files and isolated worktrees.\n")
 
     def test_source_documents_rc1_pilot_as_optional_compatibility_input(self):
         guide = (ROOT / "docs/USAGE.md").read_text()

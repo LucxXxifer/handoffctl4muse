@@ -1,6 +1,6 @@
 # Handoffctl for Muse (H4M)
 
-[繁體中文](README.md) · [Installation and usage](docs/USAGE.en.md) · [Download the prerelease](https://github.com/LucxXxifer/handoffctl/releases/tag/v0.1.0rc19)
+[繁體中文](README.md) · [Installation and usage](docs/USAGE.en.md) · [Agent-agnostic multi-agent workflow](docs/MULTI_AGENT_WORKFLOW.en.md) · [Prerelease tag and source](https://github.com/LucxXxifer/handoffctl4muse/releases/tag/v0.1.0rc19)
 
 ## What Is H4M?
 

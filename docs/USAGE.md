@@ -20,27 +20,27 @@ VPS 和容器只需作工作端時，不用在當地建立第二份帳本；見[
 
 ## 安裝
 
-在操作者主機和需要執行 `channel receive` 的工作端，各自準備 Python 3.11+。從 [GitHub 預發版](https://github.com/LucxXxifer/handoffctl/releases/tag/v0.1.0rc19) 取得預建包。下載後可用 `shasum -a 256`（Linux 也可用 `sha256sum`）計算檔案摘要，與 `SHA256SUMS` 的相應一行核對。
+在操作者主機和需要執行 `channel receive` 的工作端，各自準備 Python 3.11+。目前 [v0.1.0rc19](https://github.com/LucxXxifer/handoffctl4muse/releases/tag/v0.1.0rc19) 是原始碼標籤，沒有 GitHub Release 或預建二進位附件。取得原始碼後，可按本指南的維護者步驟在私人目錄建立本機封裝。
 
 在 Muse Secure VM 首次安裝前，以實際執行帳戶確認命令入口、工具環境和 Python 的絕對路徑及留存能力。選定可留存的位置，並在日後升級時沿用。
 
-### 用 `uv` 安裝 wheel
+### 用 `uv` 安裝已另行取得並核對的 wheel
 
 如需指定工具環境和命令入口，在安裝前設定 `UV_TOOL_DIR` 和 `UV_TOOL_BIN_DIR`。用 `uv tool dir` 和 `uv tool dir --bin` 核對兩處路徑。
 
 ```sh
-uv tool install https://github.com/LucxXxifer/handoffctl/releases/download/v0.1.0rc19/handoffctl-0.1.0rc19-py3-none-any.whl
+uv tool install "${WHEEL:?Set the absolute path to the independently obtained and verified wheel}"
 APP="$(uv tool dir --bin)/handoffctl"
 run_handoffctl() { "${APP:?Set the absolute path to handoffctl}" "$@"; }
 run_handoffctl --version
 run_handoffctl --json doctor
 ```
 
-已下載並校驗 wheel 時，可將上述網址換成檔案路徑。記下 `APP` 的絕對路徑。後續範例使用上面的 `run_handoffctl` 函式。
+目前標籤沒有 wheel 附件。只有在你已從獨立可信渠道取得並校驗 wheel 後，才設定 `WHEEL` 為該檔案的絕對路徑。記下 `APP` 的絕對路徑。後續範例使用上面的 `run_handoffctl` 函式。
 
 ### 用 Python 執行 `.pyz`
 
-下載並校驗 [`.pyz`](https://github.com/LucxXxifer/handoffctl/releases/download/v0.1.0rc19/handoffctl-0.1.0rc19.pyz) 後，可用 `python3 -I -S -B ./handoffctl-0.1.0rc19.pyz --version` 直接試跑。要安裝到固定位置，在存放下載檔的私人目錄設定 `APP_SHA256` 為從獨立可信來源取得的摘要，再執行以下命令。確認安裝路徑及各層目錄由執行帳戶或可信管理者控制。
+取得經批准的 `.pyz` 並核對其摘要後，設定 `SOURCE_APP` 為該檔案的絕對路徑，再用 `python3 -I -S -B "$SOURCE_APP" --version` 試跑。v0.1.0rc19 標籤本身沒有 `.pyz` 附件。要安裝到固定位置，在私人目錄設定 `APP_SHA256` 為從獨立可信來源取得的摘要，再執行以下命令。確認安裝路徑及各層目錄由執行帳戶或可信管理者控制。
 
 ```sh
 (
@@ -50,7 +50,7 @@ run_handoffctl --json doctor
   case "$PYTHON" in /*) ;; *) exit 2 ;; esac
   "$PYTHON" -I -S -B -c 'import sys; sys.exit(sys.version_info < (3, 11))'
   HOME_DIR=$(cd "$HOME" && pwd -P)
-  SOURCE_APP="$(pwd -P)/handoffctl-0.1.0rc19.pyz"
+  : "${SOURCE_APP:?Set the absolute path to the approved .pyz}"
   INSTALL_DIR="$HOME_DIR/.local/share/handoffctl"
   APP="$INSTALL_DIR/handoffctl.pyz"
   sha256() {
@@ -350,7 +350,7 @@ Codex CLI `0.169.0` 的原生紀錄可同時在 `role=user` 下出現宿主注�
 
 ## 讓 Meta Muse AI 在新話題沿用
 
-1. 保留來源包的目錄結構，讓 Meta Muse AI 從固定路徑讀取[隨包操作說明](../skills/handoffctl/SKILL.md)和本指南。操作說明以 `.pyz` 為例，使用 wheel 時依本指南改用固定命令入口。在新話題確實會載入的持久指令入口（例如已核實的 `MEMORY.md`）記錄操作說明、CLI 的絕對路徑（wheel 的命令入口，或 `.pyz` 及其 Python）、各 `TARGET` 對應的啟動器、收件位置及如何向操作者查原單。若希望 Meta Muse AI 自動委派某類工作，同時寫明適用範圍及使用者批准的預設目標。用實際執行帳戶確認可讀說明、可呼叫入口。工作環境外保存這些路徑及不含憑證的規則，供換機後恢復。
+1. 保留來源包的目錄結構，讓 Meta Muse AI 從固定路徑讀取[隨包操作說明](../skills/handoffctl/SKILL.md)和本指南。操作說明以 `.pyz` 為例，使用 wheel 時依本指南改用固定命令入口。在新話題確實會載入的持久指令入口（例如已核實的 `MEMORY.md`）記錄操作說明、CLI 的絕對路徑（wheel 的命令入口，或 `.pyz` 及其 Python）、各 `TARGET` 對應的啟動器、收件位置及如何向操作者查原單。若希望 Meta Muse AI 自動委派某類工作，同時寫明適用範圍及使用者批准的預設目標。用實際執行帳戶確認可讀說明、可呼叫入口。工作環境外保存這些路徑及不含憑證的規則，供換機後恢復。多 Agent 協作的角色和檔案契約另見[通用工作流](MULTI_AGENT_WORKFLOW.md)，外部 sidecar 不會新增 `handoffctl` 子命令。
 2. 在全新 Meta Muse AI 話題用新工作編號發同類合成單。只說「Please hand this approved job to `codex-cli`.」，按已設定的渠道提供原包及批准值，讓話題自行載入規則。若配置了預設委派，在另一個新話題用符合規則的日常指令再交一張新單，省略目標名稱，核對實際走向是否符合預設。逐單查看工具軌跡，確認調用固定的 `handoffctl` 入口、原文及附件核對成功、對應 launcher 只啟動一次，並收到同一 key 的原生輸入、退出紀錄及可驗算產物。
 3. 更新 CLI、launcher、Agent、權限或執行環境後，重跑受影響的合成路線。環境變動後先讀回固定入口及操作規則，再用原 `STATE`／`KEY` 唯讀查單並核對備份。若回覆遺失，沿用原 key 查單。
 

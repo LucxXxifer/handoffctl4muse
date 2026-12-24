@@ -20,27 +20,27 @@ A VPS or container used only as a worker does not need a second ledger; see [per
 
 ## Installation
 
-Use Python 3.11+ on the operator host and any worker running `channel receive`. Get a prebuilt package from the [GitHub prerelease](https://github.com/LucxXxifer/handoffctl/releases/tag/v0.1.0rc19). To verify a download, run `shasum -a 256` (or `sha256sum` on Linux) on the file and compare it with the matching line in `SHA256SUMS`.
+Use Python 3.11+ on the operator host and any worker running `channel receive`. [v0.1.0rc19](https://github.com/LucxXxifer/handoffctl4muse/releases/tag/v0.1.0rc19) is currently a source tag with no GitHub Release or prebuilt binary assets. After obtaining the source, use the maintainer steps in this guide to build local packages in a private directory.
 
 On Muse Secure VM, check the absolute paths and persistence of the command, tool environment, and Python as the execution account before the first install. Choose a verified persistent location and reuse it for upgrades.
 
-### Install the wheel with `uv`
+### Install a separately obtained and verified wheel with `uv`
 
 If you need to set the tool environment and command directories, set `UV_TOOL_DIR` and `UV_TOOL_BIN_DIR` before installation. Check both paths with `uv tool dir` and `uv tool dir --bin`.
 
 ```sh
-uv tool install https://github.com/LucxXxifer/handoffctl/releases/download/v0.1.0rc19/handoffctl-0.1.0rc19-py3-none-any.whl
+uv tool install "${WHEEL:?Set the absolute path to the independently obtained and verified wheel}"
 APP="$(uv tool dir --bin)/handoffctl"
 run_handoffctl() { "${APP:?Set the absolute path to handoffctl}" "$@"; }
 run_handoffctl --version
 run_handoffctl --json doctor
 ```
 
-If you downloaded and verified the wheel, pass its file path in place of the URL. Record the absolute `APP` path. Later examples use the `run_handoffctl` function above.
+The current tag has no wheel asset. Set `WHEEL` to an absolute path only after obtaining and verifying a wheel through an independently trusted channel. Record the absolute `APP` path. Later examples use the `run_handoffctl` function above.
 
 ### Run the `.pyz` with Python
 
-After downloading and verifying the [`.pyz`](https://github.com/LucxXxifer/handoffctl/releases/download/v0.1.0rc19/handoffctl-0.1.0rc19.pyz), run `python3 -I -S -B ./handoffctl-0.1.0rc19.pyz --version` to try it. To install it at a fixed location, set `APP_SHA256` to the digest obtained through an independently trusted source, then run the following in the private directory containing the download. Make sure the execution account or a trusted administrator controls the install directory and its ancestors.
+After obtaining an approved `.pyz` and verifying its digest, set `SOURCE_APP` to its absolute path and try it with `python3 -I -S -B "$SOURCE_APP" --version`. The v0.1.0rc19 tag has no `.pyz` asset. To install it at a fixed location, set `APP_SHA256` to the digest obtained through an independently trusted source, then run the following in a private directory. Make sure the execution account or a trusted administrator controls the install directory and its ancestors.
 
 ```sh
 (
@@ -50,7 +50,7 @@ After downloading and verifying the [`.pyz`](https://github.com/LucxXxifer/hando
   case "$PYTHON" in /*) ;; *) exit 2 ;; esac
   "$PYTHON" -I -S -B -c 'import sys; sys.exit(sys.version_info < (3, 11))'
   HOME_DIR=$(cd "$HOME" && pwd -P)
-  SOURCE_APP="$(pwd -P)/handoffctl-0.1.0rc19.pyz"
+  : "${SOURCE_APP:?Set the absolute path to the approved .pyz}"
   INSTALL_DIR="$HOME_DIR/.local/share/handoffctl"
   APP="$INSTALL_DIR/handoffctl.pyz"
   sha256() {
@@ -341,7 +341,7 @@ Run the first-job procedure with a new key for each route and repeat it in a fre
 
 ## Reuse the Setup in New Meta Muse AI Chats
 
-1. Keep the source directory structure so Meta Muse AI can read the [bundled operator skill (Traditional Chinese)](../skills/handoffctl/SKILL.md) and this guide from fixed paths. The skill's examples use `.pyz`. For a wheel installation, use this guide's fixed command path. In a verified persistent instruction location loaded by new chats, such as `MEMORY.md`, record the guide, absolute CLI path (the wheel's command, or the `.pyz` and its Python interpreter), launcher for each `TARGET`, receipt location, and how to ask the operator to look up a job. If you want default delegation for a class of jobs, record its scope and the user-approved default target. Verify access with the actual execution account. Keep the paths and credential-free rules outside the worker environment for recovery after replacement.
+1. Keep the source directory structure so Meta Muse AI can read the [bundled operator skill (Traditional Chinese)](../skills/handoffctl/SKILL.md) and this guide from fixed paths. The skill's examples use `.pyz`. For a wheel installation, use this guide's fixed command path. In a verified persistent instruction location loaded by new chats, such as `MEMORY.md`, record the guide, absolute CLI path (the wheel's command, or the `.pyz` and its Python interpreter), launcher for each `TARGET`, receipt location, and how to ask the operator to look up a job. If you want default delegation for a class of jobs, record its scope and the user-approved default target. Verify access with the actual execution account. Keep the paths and credential-free rules outside the worker environment for recovery after replacement. For multi-agent role and file contracts, see the [agent-agnostic workflow](MULTI_AGENT_WORKFLOW.en.md). The external sidecar does not add handoffctl subcommands.
 2. Open a fresh Meta Muse AI chat and submit a similar synthetic job with a new key. Say only “Please hand this approved job to `codex-cli`.” Provide the original bundle and approval values through the configured channels and let the chat load its rules. If a default is configured, send another new job in a separate chat with an ordinary instruction that matches the rule, without naming the target. Check routing against the default. Inspect each job's tool trace for the fixed `handoffctl` entry point, matching prompt and attachments, only one launch, and native input, exit records, and independently verifiable outputs for the same key.
 3. Rerun the affected synthetic routes after changing the CLI, launcher, agent, permissions, or execution environment. After an environment change, read back the fixed entry point and rules, then use the original `STATE` and `KEY` for a read-only status check and verify the backup. If a reply is lost, look up the original key.
 

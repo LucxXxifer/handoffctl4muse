@@ -30,7 +30,8 @@ REQUIRED = frozenset({
     "tests/test_release.py", "tests/test_copy_original.py", "tests/test_checkout.py",
     "tests/test_checkpoint.py", "tests/test_channel.py",
     "README.md", "README.en.md", "AGENTS.md", "Makefile",
-    "docs/ACCEPTANCE.md", "docs/USAGE.md", "docs/USAGE.en.md", "skills/handoffctl/SKILL.md",
+    "docs/ACCEPTANCE.md", "docs/USAGE.md", "docs/USAGE.en.md",
+    "docs/MULTI_AGENT_WORKFLOW.md", "docs/MULTI_AGENT_WORKFLOW.en.md", "skills/handoffctl/SKILL.md",
     "examples/pilot/job/spec.md", "examples/pilot/job/protected.txt", "examples/pilot/job/settings.csv",
 })
 LIMIT = 2 * 1024 * 1024

@@ -218,6 +218,17 @@ class ReleaseTests(unittest.TestCase):
         self.assertNotIn("本機候選驗收必須實際跑過這一項", guide)
         self.assertIn("不提供 `HANDOFFCTL_RC1_PILOT` 的乾淨 checkout", acceptance)
 
+    def test_usage_guides_describe_current_prerelease_assets(self):
+        traditional_chinese = (ROOT / "docs/USAGE.md").read_text()
+        english = (ROOT / "docs/USAGE.en.md").read_text()
+
+        self.assertIn("目前 [v0.1.0rc19 預發版]", traditional_chinese)
+        self.assertIn("提供 `.pyz`、wheel、原始碼 ZIP 同 `SHA256SUMS` 附件", traditional_chinese)
+        self.assertIn("[v0.1.0rc19 prerelease]", english)
+        self.assertIn("provides `.pyz`, wheel, source ZIP, and `SHA256SUMS` assets", english)
+        self.assertNotIn("沒有 GitHub Release 或預建二進位附件", traditional_chinese)
+        self.assertNotIn("no GitHub Release or prebuilt binary assets", english)
+
     def test_repeated_builds_preserve_identical_files_and_refuse_conflicts_before_writes(self):
         release.build(self.source, self.out)
         times = {name: (self.out / name).stat().st_mtime_ns for name in os.listdir(self.out)}

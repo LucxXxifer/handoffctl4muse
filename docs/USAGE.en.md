@@ -20,7 +20,7 @@ A VPS or container used only as a worker does not need a second ledger; see [per
 
 ## Installation
 
-Use Python 3.11+ on the operator host and any worker running `channel receive`. [v0.1.0rc19](https://github.com/LucxXxifer/handoffctl4muse/releases/tag/v0.1.0rc19) is currently a source tag with no GitHub Release or prebuilt binary assets. After obtaining the source, use the maintainer steps in this guide to build local packages in a private directory.
+Use Python 3.11+ on the operator host and any worker running `channel receive`. The [v0.1.0rc19 prerelease](https://github.com/LucxXxifer/handoffctl4muse/releases/tag/v0.1.0rc19) currently provides `.pyz`, wheel, source ZIP, and `SHA256SUMS` assets. Verify each downloaded file against the checksums. To rebuild locally, use the maintainer steps in this guide in a private directory.
 
 On Muse Secure VM, check the absolute paths and persistence of the command, tool environment, and Python as the execution account before the first install. Choose a verified persistent location and reuse it for upgrades.
 
@@ -36,11 +36,11 @@ run_handoffctl --version
 run_handoffctl --json doctor
 ```
 
-The current tag has no wheel asset. Set `WHEEL` to an absolute path only after obtaining and verifying a wheel through an independently trusted channel. Record the absolute `APP` path. Later examples use the `run_handoffctl` function above.
+Set `WHEEL` to an absolute path after downloading and verifying the wheel through a trusted channel. Record the absolute `APP` path. Later examples use the `run_handoffctl` function above.
 
 ### Run the `.pyz` with Python
 
-After obtaining an approved `.pyz` and verifying its digest, set `SOURCE_APP` to its absolute path and try it with `python3 -I -S -B "$SOURCE_APP" --version`. The v0.1.0rc19 tag has no `.pyz` asset. To install it at a fixed location, set `APP_SHA256` to the digest obtained through an independently trusted source, then run the following in a private directory. Make sure the execution account or a trusted administrator controls the install directory and its ancestors.
+After downloading the `.pyz` prerelease asset and verifying its digest, set `SOURCE_APP` to its absolute path and try it with `python3 -I -S -B "$SOURCE_APP" --version`. To install it at a fixed location, set `APP_SHA256` to the digest obtained through an independently trusted source, then run the following in a private directory. Make sure the execution account or a trusted administrator controls the install directory and its ancestors.
 
 ```sh
 (

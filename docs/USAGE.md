@@ -20,7 +20,7 @@ VPS 和容器只需作工作端時，不用在當地建立第二份帳本；見[
 
 ## 安裝
 
-在操作者主機和需要執行 `channel receive` 的工作端，各自準備 Python 3.11+。目前 [v0.1.0rc19](https://github.com/LucxXxifer/handoffctl4muse/releases/tag/v0.1.0rc19) 是原始碼標籤，沒有 GitHub Release 或預建二進位附件。取得原始碼後，可按本指南的維護者步驟在私人目錄建立本機封裝。
+在操作者主機和需要執行 `channel receive` 的工作端，各自準備 Python 3.11+。目前 [v0.1.0rc19 預發版](https://github.com/LucxXxifer/handoffctl4muse/releases/tag/v0.1.0rc19) 提供 `.pyz`、wheel、原始碼 ZIP 同 `SHA256SUMS` 附件。下載後先核對摘要；如需重新建置，可按本指南的維護者步驟在私人目錄建立本機封裝。
 
 在 Muse Secure VM 首次安裝前，以實際執行帳戶確認命令入口、工具環境和 Python 的絕對路徑及留存能力。選定可留存的位置，並在日後升級時沿用。
 
@@ -36,11 +36,11 @@ run_handoffctl --version
 run_handoffctl --json doctor
 ```
 
-目前標籤沒有 wheel 附件。只有在你已從獨立可信渠道取得並校驗 wheel 後，才設定 `WHEEL` 為該檔案的絕對路徑。記下 `APP` 的絕對路徑。後續範例使用上面的 `run_handoffctl` 函式。
+只有在你已從可信渠道下載並校驗 wheel 後，才設定 `WHEEL` 為該檔案的絕對路徑。記下 `APP` 的絕對路徑。後續範例使用上面的 `run_handoffctl` 函式。
 
 ### 用 Python 執行 `.pyz`
 
-取得經批准的 `.pyz` 並核對其摘要後，設定 `SOURCE_APP` 為該檔案的絕對路徑，再用 `python3 -I -S -B "$SOURCE_APP" --version` 試跑。v0.1.0rc19 標籤本身沒有 `.pyz` 附件。要安裝到固定位置，在私人目錄設定 `APP_SHA256` 為從獨立可信來源取得的摘要，再執行以下命令。確認安裝路徑及各層目錄由執行帳戶或可信管理者控制。
+從預發版附件取得 `.pyz` 並核對其摘要後，設定 `SOURCE_APP` 為該檔案的絕對路徑，再用 `python3 -I -S -B "$SOURCE_APP" --version` 試跑。要安裝到固定位置，在私人目錄設定 `APP_SHA256` 為從獨立可信來源取得的摘要，再執行以下命令。確認安裝路徑及各層目錄由執行帳戶或可信管理者控制。
 
 ```sh
 (

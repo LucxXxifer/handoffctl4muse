@@ -1,6 +1,6 @@
 # Agent-Agnostic Multi-Agent Workflow
 
-This guide defines a role and file interface for any agent. The operator assigns roles and approves scope, routes, execution environment, and gate commands.
+This guide defines a role and file interface for Codex, Antigravity, OpenCode, Claude Code, Cursor, Windsurf, Gemini CLI, Hermes, Aider, WorkBuddy, or another agent. The operator assigns roles and approves scope, routes, execution environment, and gate commands. Tool names do not determine task permissions.
 
 ## Roles and boundaries
 
@@ -17,7 +17,7 @@ Keep workflow artifacts in a private directory outside the target repository, wi
 
 Lock the spec SHA-256 and a full 40-character base commit. Record the plan digest and plan verdict. After explicit operator approval, implement and commit in the isolated worktree. Before running approved argv commands, check that the worktree is clean and the base commit is an ancestor of the candidate. Save the binary diff, digest, command results, logs, and test output.
 
-Use separate retry counters for plan revisions, gate failures, and final-audit retries. Stop for human handling when any approved limit is reached. A changed requirement gets a new job ID linked to the superseded job. Hashes detect content drift but do not prove signer identity or prevent an account from changing both content and its digest record.
+Use separate circuit-breaker counters with these default limits: one plan revision, three gate failures per round, and two final-audit retries. Stop for human handling when any limit is reached. A changed requirement gets a new job ID linked to the superseded job. Hashes detect content drift but do not prove signer identity or prevent an account from changing both content and its digest record.
 
 ## Optional handoffctl relationship
 

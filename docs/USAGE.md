@@ -20,7 +20,7 @@ VPS 和容器只需作工作端時，不用在當地建立第二份帳本；見[
 
 ## 安裝
 
-在操作者主機和需要執行 `channel receive` 的工作端，各自準備 Python 3.11+。目前 [v0.1.0rc19 預發版](https://github.com/LucxXxifer/handoffctl4muse/releases/tag/v0.1.0rc19) 提供 `.pyz`、wheel、原始碼 ZIP 同 `SHA256SUMS` 附件。下載後先核對摘要；如需重新建置，可按本指南的維護者步驟在私人目錄建立本機封裝。
+在操作者主機和需要執行 `channel receive` 的工作端，各自準備 Python 3.11+。目前 [v0.1.0rc19 預發版](https://github.com/LucxXxifer/handoffctl4muse/releases/tag/v0.1.0rc19) 提供 `.pyz`、wheel 與 `SHA256SUMS` 附件。線上 `SHA256SUMS` 只列 `.pyz` 與 wheel。原始碼 ZIP 由維護者本機建置產生，不列於線上 `SHA256SUMS`。下載後先核對所列摘要；如需原始碼 ZIP，可按本指南的維護者步驟在私人目錄建立本機封裝。
 
 在 Muse Secure VM 首次安裝前，以實際執行帳戶確認命令入口、工具環境和 Python 的絕對路徑及留存能力。選定可留存的位置，並在日後升級時沿用。
 

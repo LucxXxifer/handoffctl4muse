@@ -1,6 +1,6 @@
 # Handoffctl for Muse (H4M)
 
-[English](README.en.md) · [安裝與操作指南](docs/USAGE.md) · [多 Agent 通用工作流](docs/MULTI_AGENT_WORKFLOW.md) · [預發版標籤與原始碼](https://github.com/LucxXxifer/handoffctl4muse/releases/tag/v0.1.0rc19)
+[English](README.en.md) · [安裝與操作指南](docs/USAGE.md) · [多 Agent 通用工作流](docs/MULTI_AGENT_WORKFLOW.md) · [預建預發版資產](https://github.com/LucxXxifer/handoffctl4muse/releases/tag/v0.1.0rc19)
 
 ## 這是什麼工具？
 

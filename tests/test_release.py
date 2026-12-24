@@ -73,6 +73,8 @@ class ReleaseTests(unittest.TestCase):
                                      for name in sorted([APP, SOURCES])])
         with zipfile.ZipFile(self.out / SOURCES) as archive:
             self.assertEqual(archive.namelist(), sorted(PREFIX + name for name in SOURCE_FILES))
+            self.assertNotIn(PREFIX + "flow_helper.py", archive.namelist())
+            self.assertNotIn(PREFIX + "skills/h4m/SKILL.md", archive.namelist())
             self.assertFalse(any("handoff_contract" in name for name in archive.namelist()))
             self.assertFalse(any("legacy_contract" in name or "legacy_voice" in name for name in archive.namelist()))
             self.assertTrue(all(b"private-extra" not in archive.read(name) for name in archive.namelist()))
@@ -210,6 +212,14 @@ class ReleaseTests(unittest.TestCase):
             self.assertFalse(output.exists())
         self.put(names[0], b"Agent roles use reviewed files and isolated worktrees.\n")
 
+        for index, marker in enumerate(markers):
+            self.put(names[1], b"Reviewed workflow.\n" + marker + b"\n")
+            output = self.base / f"blocked-workflow-en-{index}"
+            with self.assertRaisesRegex(release.ReleaseError, f"privacy review required: {names[1]}"):
+                release.build(self.source, output)
+            self.assertFalse(output.exists())
+        self.put(names[1], b"Agent roles use reviewed files and isolated worktrees.\n")
+
     def test_source_documents_rc1_pilot_as_optional_compatibility_input(self):
         guide = (ROOT / "docs/USAGE.md").read_text()
         acceptance = (ROOT / "docs/ACCEPTANCE.md").read_text()
@@ -223,11 +233,30 @@ class ReleaseTests(unittest.TestCase):
         english = (ROOT / "docs/USAGE.en.md").read_text()
 
         self.assertIn("目前 [v0.1.0rc19 預發版]", traditional_chinese)
-        self.assertIn("提供 `.pyz`、wheel、原始碼 ZIP 同 `SHA256SUMS` 附件", traditional_chinese)
+        self.assertIn("提供 `.pyz`、wheel 與 `SHA256SUMS` 附件", traditional_chinese)
+        self.assertIn("線上 `SHA256SUMS` 只列 `.pyz` 與 wheel", traditional_chinese)
+        self.assertIn("原始碼 ZIP 由維護者本機建置產生，不列於線上 `SHA256SUMS`", traditional_chinese)
         self.assertIn("[v0.1.0rc19 prerelease]", english)
-        self.assertIn("provides `.pyz`, wheel, source ZIP, and `SHA256SUMS` assets", english)
+        self.assertIn("provides `.pyz`, wheel, and `SHA256SUMS` assets", english)
+        self.assertIn("online `SHA256SUMS` lists only the `.pyz` and wheel", english)
+        self.assertIn("Maintainers produce the source ZIP locally, and it is not listed in the online `SHA256SUMS`", english)
+        self.assertIn("[預建預發版資產]", (ROOT / "README.md").read_text())
+        self.assertIn("[Prebuilt prerelease assets]", (ROOT / "README.en.md").read_text())
         self.assertNotIn("沒有 GitHub Release 或預建二進位附件", traditional_chinese)
         self.assertNotIn("no GitHub Release or prebuilt binary assets", english)
+        self.assertNotIn("flow_helper.py", release.REQUIRED)
+        self.assertNotIn("skills/h4m/SKILL.md", release.REQUIRED)
+
+    def test_workflow_guides_align_retry_limits_and_agent_examples(self):
+        traditional_chinese = (ROOT / "docs/MULTI_AGENT_WORKFLOW.md").read_text()
+        english = (ROOT / "docs/MULTI_AGENT_WORKFLOW.en.md").read_text()
+        self.assertIn("計劃要求修改最多一次、每輪 gate 失敗最多三次、終審 FAIL 後最多重跑兩輪", traditional_chinese)
+        self.assertIn("one plan revision, three gate failures per round, and two final-audit retries", english)
+        agents = ("Codex", "Antigravity", "OpenCode", "Claude Code", "Cursor", "Windsurf",
+                  "Gemini CLI", "Hermes", "Aider", "WorkBuddy")
+        for agent in agents:
+            self.assertIn(agent, traditional_chinese)
+            self.assertIn(agent, english)
 
     def test_repeated_builds_preserve_identical_files_and_refuse_conflicts_before_writes(self):
         release.build(self.source, self.out)

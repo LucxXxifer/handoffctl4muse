@@ -20,7 +20,7 @@ A VPS or container used only as a worker does not need a second ledger; see [per
 
 ## Installation
 
-Use Python 3.11+ on the operator host and any worker running `channel receive`. The [v0.1.0rc19 prerelease](https://github.com/LucxXxifer/handoffctl4muse/releases/tag/v0.1.0rc19) currently provides `.pyz`, wheel, source ZIP, and `SHA256SUMS` assets. Verify each downloaded file against the checksums. To rebuild locally, use the maintainer steps in this guide in a private directory.
+Use Python 3.11+ on the operator host and any worker running `channel receive`. The [v0.1.0rc19 prerelease](https://github.com/LucxXxifer/handoffctl4muse/releases/tag/v0.1.0rc19) currently provides `.pyz`, wheel, and `SHA256SUMS` assets. The online `SHA256SUMS` lists only the `.pyz` and wheel. Maintainers produce the source ZIP locally, and it is not listed in the online `SHA256SUMS`. Verify the listed downloads against their checksums. To create a source ZIP locally, use the maintainer steps in this guide in a private directory.
 
 On Muse Secure VM, check the absolute paths and persistence of the command, tool environment, and Python as the execution account before the first install. Choose a verified persistent location and reuse it for upgrades.
 
